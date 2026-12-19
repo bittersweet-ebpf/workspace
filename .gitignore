@@ -1,3 +1,4 @@
 linux-7.3.8.tar.xz
 kernel/linux-7.3.8
 __pycache__
+aegean/build/
