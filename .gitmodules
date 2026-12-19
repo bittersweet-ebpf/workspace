@@ -1,3 +1,6 @@
 [submodule "project/bmc-cache"]
 	path = project/bmc-cache
 	url = git@github.com:bittersweet-ebpf/bmc-cache.git
+[submodule "website"]
+	path = website
+	url = git@github.com:bittersweet-ebpf/bittersweet-ebpf.github.io.git
