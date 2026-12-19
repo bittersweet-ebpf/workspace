@@ -1,0 +1,5 @@
+nic: eth1
+server_ip: 21.130.209.150
+server_port: 36000
+client_ip: 21.130.209.230
+client_port: 36000
