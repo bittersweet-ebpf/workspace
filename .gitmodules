@@ -1,0 +1,3 @@
+[submodule "project/bmc-cache"]
+	path = project/bmc-cache
+	url = git@github.com:bittersweet-ebpf/bmc-cache.git
