@@ -4,3 +4,6 @@
 [submodule "website"]
 	path = website
 	url = git@github.com:bittersweet-ebpf/bittersweet-ebpf.github.io.git
+[submodule "aegean"]
+	path = aegean
+	url = git@github.com:bittersweet-ebpf/aegean.git
