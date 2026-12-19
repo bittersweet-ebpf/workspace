@@ -7,3 +7,6 @@
 [submodule "aegean"]
 	path = aegean
 	url = git@github.com:bittersweet-ebpf/aegean.git
+[submodule "project/bmc-cache-tcp"]
+	path = project/bmc-cache-tcp
+	url = git@github.com:bittersweet-ebpf/bmc-cache-tcp.git
