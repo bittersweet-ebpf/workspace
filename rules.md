@@ -31,6 +31,15 @@
 
 - `compile.sh`：编译该项目的 vanilla、ebpf、kfunc、aegean 实现
 - `bench.py`：压测上述实现并产出对比数据
+- `README.md`：运行方法和压测结果
+- `config.yaml`：项目元数据和压测参数
+
+项目 `config.yaml` 至少包含：
+
+- `project`：展示名
+- `venue`：会议
+- `paper`：论文原实现，取值为 `ebpf` 或 `kfunc`
+- `bench`：压测参数，字段名与 `bench.py` 命令行参数一致，例如 `exp`、`duration`、`workers`、`conns`、`pipeline`
 
 在项目目录执行：
 
@@ -39,12 +48,22 @@
 python3 bench.py
 ```
 
-`bench.py` 以普通用户运行。Server / client 地址和 SSH 端口读取仓库根目录的 `config.yaml`。
+`python3 bench.py` 默认读取本项目 `config.yaml`。命令行同名参数可以覆盖配置。`bench.py` 以普通用户运行。Server / client 地址和 SSH 端口读取仓库根目录的 `config.yaml`。最新结果覆盖写入 `results/results.json`。
+
+## 网站
+
+`website/config.yaml` 列出要展示的项目路径。`website/compile.py` 读取各项目的 `config.yaml` 和 `results/results.json`，在全部实验点中选择 Aegean 相对 `paper` 所指论文实现加速比最高的一组，写入 `website/data/benchmarks.json`。
+
+```bash
+python3 website/compile.py
+```
 
 ## 目录约定
 
-- `project/`：对比项目及其规则
+- `rules.md`：本仓库通用规则
+- `project/`：对比项目
 - `aegean/`：机制层 submodule
 - `kernel/`：当前 stock 内核的编译与安装说明
 - `website/`：结果展示
 - `scripts/`：环境安装、client 准备、submodule 合并、提交推送
+- 仓库根目录 `config.yaml`：机器地址、SSH 端口和 git 身份
