@@ -7,10 +7,7 @@
 - `kfunc`：使用 eBPF + kfunc 做 kernel offload；论文实现若已包含 kfunc，归入此类
 - `aegean`：使用 `aegean/` 提供的 hook 机制做 offload，是本仓库要验证的实现
 
-当前项目是 `project/bmc-cache`。BMC 的 aegean 实现拆成两个插件目录：
-
-- `aegean-udp`：BMC UDP，覆盖单包读写，以及跨 MTU 的 1-to-N Multi-GET
-- `aegean-tcp`：BMC TCP，覆盖 Pipelined TCP 批处理与保序
+同一项目若同时覆盖多种协议或传输路径，aegean 实现可以拆成多个插件目录，但仍归入 `aegean` 这一类。
 
 ## 机制层与插件
 
@@ -21,7 +18,7 @@
 - `aegean_hook_register()` / `aegean_hook_unregister()`
 - `aegean_mem_acquire()` / `aegean_mem_put()` / `aegean_mem_destroy()`
 
-BMC / Memcached 协议代码只放在对应项目的 aegean 插件里，不写进 `aegean.ko`。插件编译依赖：
+应用协议代码只放在对应项目的 aegean 插件里，不写进 `aegean.ko`。插件编译依赖：
 
 - 头文件：`aegean/include/aegean.h`
 - 符号：`aegean/build/core/Module.symvers`
