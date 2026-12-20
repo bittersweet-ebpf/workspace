@@ -10,3 +10,6 @@
 [submodule "project/bmc-cache-tcp"]
 	path = project/bmc-cache-tcp
 	url = git@github.com:bittersweet-ebpf/bmc-cache-tcp.git
+[submodule "project/redqueen"]
+	path = project/redqueen
+	url = git@github.com:bittersweet-ebpf/RedQueen.git
