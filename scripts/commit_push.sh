@@ -40,28 +40,44 @@ repo_dirty() {
   [[ -n "$(git status --porcelain)" ]]
 }
 
-commit_repo() {
-  local repo="$1"
-  (
-    cd "$repo"
-    if ! repo_dirty; then
-      echo "commit_push: clean, skip commit: $repo"
+repo_needs_push() {
+  git rev-parse --verify --quiet HEAD >/dev/null 2>&1 || return 1
+  local branch
+  branch="$(git rev-parse --abbrev-ref HEAD)"
+  if [[ "$branch" == "HEAD" ]]; then
+    # Detached HEAD: only needs pushing if HEAD is not on any remote tracking branch.
+    if [[ -z "$(git branch -r --contains HEAD 2>/dev/null)" ]]; then
       return 0
     fi
-    git add -A
-    if git diff --cached --quiet; then
-      echo "commit_push: nothing staged, skip commit: $repo"
-      return 0
-    fi
-    echo "commit_push: committing $repo"
-    git_id commit -m "$MSG"
-  )
+    return 1
+  fi
+  if ! git rev-parse --verify --quiet '@{u}' >/dev/null 2>&1; then
+    return 0
+  fi
+  [[ "$(git rev-list --count '@{u}..HEAD')" -gt 0 ]]
 }
 
-push_repo() {
+sync_repo() {
   local repo="$1"
   (
     cd "$repo"
+    local committed=0
+    if repo_dirty; then
+      git add -A
+      if ! git diff --cached --quiet; then
+        echo "commit_push: committing $repo"
+        git_id commit -m "$MSG"
+        committed=1
+      fi
+    fi
+
+    if ! repo_needs_push; then
+      if [[ "$committed" -eq 0 ]]; then
+        echo "commit_push: up-to-date, skip: $repo"
+      fi
+      return 0
+    fi
+
     local branch
     branch="$(git rev-parse --abbrev-ref HEAD)"
     [[ "$branch" != "HEAD" ]] || die "cannot push detached HEAD in $repo"
@@ -77,11 +93,9 @@ if [[ -f .gitmodules ]]; then
   while read -r path; do
     [[ -n "$path" ]] || continue
     [[ -d "$path/.git" || -f "$path/.git" ]] || die "submodule not checked out: $path"
-    commit_repo "$ROOT/$path"
-    push_repo "$ROOT/$path"
+    sync_repo "$ROOT/$path"
   done < <(git submodule foreach --quiet --recursive 'echo "$sm_path"')
 fi
 
-commit_repo "$ROOT"
-push_repo "$ROOT"
+sync_repo "$ROOT"
 echo "commit_push: done"
