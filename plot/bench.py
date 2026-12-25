@@ -186,6 +186,8 @@ def _plot_val_size_run(
         tput_series,
         xlabel="Value Size (B)",
         ylabel=unit_label,
+        value_fmt="{:.2f}",
+        value_in_bar=True,
         layout="1col",
     )
     written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_throughput"), formats=formats))
@@ -200,6 +202,8 @@ def _plot_val_size_run(
             p99_series,
             xlabel="Value Size (B)",
             ylabel="P99 Latency (us)",
+            value_fmt="{:.0f}",
+            value_in_bar=True,
             layout="1col",
         )
         written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_p99_latency"), formats=formats))

@@ -32,6 +32,17 @@ def _ensure_axes(ax: Optional[mpl.axes.Axes], layout: str = "quarter"):
     return fig, new_ax, True
 
 
+def _contrast_text_color(color: str) -> str:
+    hex_color = color.lstrip("#")
+    if len(hex_color) != 6:
+        return INK_COLOR
+    r = int(hex_color[0:2], 16) / 255.0
+    g = int(hex_color[2:4], 16) / 255.0
+    b = int(hex_color[4:6], 16) / 255.0
+    luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return INK_COLOR if luminance > 0.62 else "#FFFFFF"
+
+
 # ---------------------------------------------------------------------------
 # 1. Single-Series Bar Chart (e.g., throughput / speedup across systems)
 # ---------------------------------------------------------------------------
@@ -150,6 +161,7 @@ def plot_grouped_bar(
     yerr: Optional[Mapping[str, Sequence[float]]] = None,
     series_labels: Optional[Mapping[str, str]] = None,
     value_fmt: Optional[str] = None,
+    value_in_bar: bool = False,
     speedup_vs: Optional[Tuple[str, str]] = None,
     group_width: float = 0.78,
     ylim: Optional[Tuple[Optional[float], Optional[float]]] = None,
@@ -197,7 +209,7 @@ def plot_grouped_bar(
         tops = vals + (errs if errs is not None else 0.0)
         all_tops.extend(tops.tolist())
 
-        if value_fmt:
+        if value_fmt and not value_in_bar:
             for px, pv, pt in zip(pos, vals, tops):
                 ax.annotate(
                     value_fmt.format(pv),
@@ -227,6 +239,39 @@ def plot_grouped_bar(
     ax.set_xticks(x)
     ax.set_xticklabels(groups)
     format_axes(ax, xlabel=xlabel, ylabel=ylabel, title=title, grid_axis="y", ylog=ylog, ylim=ylim)
+    if value_fmt and value_in_bar:
+        y0, y1 = ax.get_ylim()
+        span = max(y1 - y0, 1e-9)
+        for key in keys:
+            st = get_system_style(key, index=keys.index(key))
+            vals = np.asarray(series[key], dtype=float)
+            for px, pv in zip(bar_positions[key], vals):
+                label = value_fmt.format(pv)
+                # Keep the number inside the bar when it is tall enough; otherwise
+                # sit it just above the bar so short bars stay readable.
+                if pv >= 0.12 * span:
+                    ax.text(
+                        px,
+                        pv * 0.5,
+                        label,
+                        ha="center",
+                        va="center",
+                        rotation=90,
+                        fontsize=7.5,
+                        color=_contrast_text_color(str(st["color"])),
+                        zorder=4,
+                    )
+                else:
+                    ax.text(
+                        px,
+                        pv + 0.02 * span,
+                        label,
+                        ha="center",
+                        va="bottom",
+                        fontsize=8.0,
+                        color=INK_COLOR,
+                        zorder=4,
+                    )
     if show_legend:
         add_top_legend(ax, ncol=legend_ncol or min(n_series, 4))
     return fig, ax

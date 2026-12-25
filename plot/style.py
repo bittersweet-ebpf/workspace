@@ -120,7 +120,7 @@ SYSTEM_STYLES: Dict[str, Dict[str, object]] = {
         "zorder": 4,
     },
     "aegean": {
-        "label": "Aegean",
+        "label": "LKM",
         "color": PALETTE["crimson"],
         "hatch": "",
         "marker": "D",
@@ -129,7 +129,7 @@ SYSTEM_STYLES: Dict[str, Dict[str, object]] = {
         "zorder": 5,
     },
     "aegean-tcp": {
-        "label": "Aegean",
+        "label": "LKM",
         "color": PALETTE["crimson"],
         "hatch": "",
         "marker": "D",
