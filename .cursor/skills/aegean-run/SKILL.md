@@ -100,8 +100,9 @@ experiments/<YYYYMMDD_HHMMSS>_<project>_<case>/
 
 ### 2. 画布、字体与版式红线
 
-- **精确栏宽**：单栏 `1col = (3.33, 2.50)` in（紧凑 `1col_short = (3.33, 2.05)`，高图 `1col_tall = (3.33, 3.10)`）；跨双栏 `2col = (7.00, 2.60)` in（双行 `2col_tall = (7.00, 3.95)`）。
-- **字体嵌入**：强制 `pdf.fonttype = 42`、`ps.fonttype = 42`（TrueType 嵌入，**严禁 Type 3 字体**）；全文统一 **Times New Roman**（`font.family=serif`，回退顺序 `Times New Roman` → `Liberation Serif` → `Nimbus Roman` → `TeX Gyre Termes` → `STIXGeneral` → `DejaVu Serif`），轴标题 `12pt`、刻度 `11pt`、图例 `11pt`、数值标注 `10pt`。
+- **默认小图尺寸**：论文默认生成 `quarter = (1.75, 1.48)` in 小图，对应 ACM 双栏 `\textwidth` 一行并排放 4 张（每张约 `0.24\textwidth`）。高图用 `quarter_tall = (1.75, 1.78)`。仅在用户明确要求通栏大图时才用 `1col` / `2col`。
+- **字体嵌入**：强制 `pdf.fonttype = 42`、`ps.fonttype = 42`（TrueType 嵌入，**严禁 Type 3 字体**）；全文统一 **Times New Roman**（`font.family=serif`，回退顺序 `Times New Roman` → `Liberation Serif` → `Nimbus Roman` → `TeX Gyre Termes` → `STIXGeneral` → `DejaVu Serif`）。`quarter` 小图轴标题约 `8pt`、刻度/图例约 `7.5pt`、数值标注约 `7pt`；`1col`/`2col` 大图轴标题 `12pt`、刻度 `11pt`、图例 `11pt`、数值标注 `10pt`。
+- **LaTeX 放置**：论文插图使用 `\begin{figure}[t]` 或跨双栏的 `\begin{figure*}[t]`；单张小图用 `\includegraphics[width=0.24\textwidth]{...}`，一行 4 张时用 `figure*` 并排。
 - **四边框与版式**：每个子图必须画出上、下、左、右四条闭合边框（`apply_full_frame()`，线宽 `0.8pt`，不加粗）；导出时保留足够边距，禁止把右边框或上边框裁到画布边缘；无边框水平图例置顶（多子图共享单一顶部图例）；柱状图与延迟对比图纵轴默认从 `0` 起步，严禁截断纵轴夸大差异。
 - **双格式导出**：每张图通过 `save_figure()` 同步输出 `.pdf`（论文 `\includegraphics` 矢量源）与 `300 DPI .png`（快速预览与报告展示）。
 
@@ -124,6 +125,6 @@ experiments/<YYYYMMDD_HHMMSS>_<project>_<case>/
 
 ## Step 6：视觉验收与结果交付
 
-1. 出图后**必须读取生成的 `.png` 图片检查**：确认字体为 Times New Roman、每个子图上/下/左/右四边框完整可见且未被裁切、无标题与图例重叠、无刻度标签碰撞、无加速比文字被上边界截断、系统顺序按 `Vanilla → eBPF → eBPF+kfunc → Aegean` 一致排列。
+1. 出图后**必须读取生成的 `.png` 图片检查**：确认默认图是 `quarter` 小图、字体为 Times New Roman、每个子图上/下/左/右四边框完整可见且未被裁切、无标题与图例重叠、无刻度标签碰撞、无加速比文字被上边界截断、系统顺序按 `Vanilla → eBPF → eBPF+kfunc → Aegean` 一致排列。
 2. 如有视觉瑕疵，先修复 `plot/` 公共脚本或调整布局参数，重新运行 `<run_dir>/plot.py` 直至达标。
 3. 交付时汇报：本次实验目录路径、核心指标对比、加速比、`dmesg` 状态，并直接内嵌关键 `.png` 图表供用户检视。

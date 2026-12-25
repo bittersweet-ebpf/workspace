@@ -1,6 +1,7 @@
 """Systems-conference publication plotting style and palette for Aegean experiments.
 
 Targets ACM SIGPLAN / USENIX two-column proceedings (SOSP, OSDI, NSDI, ATC, EuroSys):
+- Quarter-width default: 1.75 in, so four panels fit in one two-column row
 - Single-column width: 3.33 in (240 pt)
 - Double-column width: 7.00 in (504 pt)
 - TrueType embedded PDF fonts (pdf.fonttype=42, never Type 3)
@@ -19,7 +20,10 @@ import matplotlib.pyplot as plt
 # ---------------------------------------------------------------------------
 # Canonical Canvas Sizes (inches) for ACM SIGPLAN / USENIX 2-column 10pt
 # ---------------------------------------------------------------------------
+# ACM acmart textwidth is 505.89 pt ~= 7.00 in; one quarter-row panel is 1.75 in.
 FIGURE_SIZES: Dict[str, Tuple[float, float]] = {
+    "quarter": (1.58, 1.42),
+    "quarter_tall": (1.58, 1.70),
     "1col": (3.33, 2.50),
     "1col_short": (3.33, 2.05),
     "1col_tall": (3.33, 3.10),
@@ -27,6 +31,19 @@ FIGURE_SIZES: Dict[str, Tuple[float, float]] = {
     "2col_short": (7.00, 2.20),
     "2col_tall": (7.00, 3.95),
 }
+
+LAYOUT_FONT_SCALE: Dict[str, float] = {
+    "quarter": 0.68,
+    "quarter_tall": 0.68,
+    "1col": 1.0,
+    "1col_short": 1.0,
+    "1col_tall": 1.0,
+    "2col": 1.0,
+    "2col_short": 1.0,
+    "2col_tall": 1.0,
+}
+
+DEFAULT_LAYOUT = "quarter"
 
 # ---------------------------------------------------------------------------
 # Canonical Systems-Paper Color Palette (Colorblind-Safe, High Print Contrast)
@@ -46,7 +63,7 @@ INK_COLOR = "#1F2328"
 GRID_COLOR = "#D0D7DE"
 MUTED_TEXT_COLOR = "#4B5563"
 FRAME_LINEWIDTH = 0.8
-FRAME_PAD_INCHES = 0.08
+FRAME_PAD_INCHES = 0.04
 
 SERIES_COLORS: List[str] = [
     PALETTE["crimson"],
@@ -85,7 +102,7 @@ SYSTEM_STYLES: Dict[str, Dict[str, object]] = {
         "zorder": 3,
     },
     "bmc": {
-        "label": "BMC (eBPF)",
+        "label": "BMC",
         "color": PALETTE["blue"],
         "hatch": "///",
         "marker": "s",
@@ -233,10 +250,10 @@ def apply_systems_style(usetex: bool = False, font_scale: float = 1.0) -> None:
             # Legend
             "legend.fontsize": 11.0 * s,
             "legend.frameon": False,
-            "legend.handlelength": 1.6,
-            "legend.handleheight": 0.85,
-            "legend.handletextpad": 0.4,
-            "legend.columnspacing": 0.9,
+            "legend.handlelength": 1.2,
+            "legend.handleheight": 0.70,
+            "legend.handletextpad": 0.3,
+            "legend.columnspacing": 0.6,
             "legend.borderaxespad": 0.3,
             "legend.borderpad": 0.2,
             # Lines / patches / hatches
@@ -259,7 +276,7 @@ def apply_systems_style(usetex: bool = False, font_scale: float = 1.0) -> None:
 
 
 def create_figure(
-    layout: str = "1col",
+    layout: str = DEFAULT_LAYOUT,
     nrows: int = 1,
     ncols: int = 1,
     figsize: Optional[Tuple[float, float]] = None,
@@ -268,13 +285,14 @@ def create_figure(
     **subplot_kw,
 ):
     """Create a styled matplotlib figure and axes matching conference column widths."""
-    apply_systems_style(usetex=usetex, font_scale=font_scale)
     if figsize is None:
         if layout not in FIGURE_SIZES:
             raise ValueError(
                 f"Unknown layout '{layout}'. Valid options: {sorted(FIGURE_SIZES)}"
             )
         figsize = FIGURE_SIZES[layout]
+    scale = float(font_scale) * float(LAYOUT_FONT_SCALE.get(layout, 1.0))
+    apply_systems_style(usetex=usetex, font_scale=scale)
     fig, axes = plt.subplots(nrows=nrows, ncols=ncols, figsize=figsize, **subplot_kw)
     return fig, axes
 

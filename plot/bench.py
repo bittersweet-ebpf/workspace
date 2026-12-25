@@ -3,8 +3,8 @@
 Supports the common ``results.json`` format produced by ``project/*/bench.py``:
 - Single-point runs (``scale``, ``tcp``, ``udp``): throughput bar chart with speedup
   annotations + latency percentile summary (or average inference latency bar).
-- Multi-ratio runs (``rw``): grouped throughput bar chart across GET:SET ratios
-  plus P99 tail latency comparison across ratios (2-panel or standalone figures).
+- Multi-ratio runs (``rw``): quarter-width grouped throughput bars across GET:SET
+  ratios plus a quarter-width P99 tail-latency chart.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from .charts import (
     plot_latency_percentiles,
     plot_lines,
 )
-from .style import add_top_legend, create_figure, normalize_system_key, save_figure, sort_systems
+from .style import normalize_system_key, save_figure, sort_systems
 
 
 def _infer_unit(run_name: str, records: List[dict]) -> Tuple[str, float]:
@@ -65,14 +65,14 @@ def _plot_single_point_run(
     has_lat_pcts = all("lat_p50_us" in by_sys[s] for s in systems)
     has_avg_ns = all("avg_ns" in by_sys[s] for s in systems)
 
-    # 1) Standalone single-column throughput bar
+    # 1) Quarter-width throughput bar (four panels fit in one two-column row)
     fig, _ = plot_bar(
         systems,
         throughputs,
         ylabel=unit_label,
         baseline_system=baseline,
         value_fmt="{:.2f}",
-        layout="1col",
+        layout="quarter",
     )
     written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_throughput"), formats=formats))
 
@@ -89,33 +89,9 @@ def _plot_single_point_run(
             p99=p99,
             p999=p999,
             ylabel="Latency (us)",
-            layout="1col",
+            layout="quarter",
         )
         written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_latency"), formats=formats))
-
-        # 3) Combined 2-panel 2-column overview (Throughput + Latency)
-        fig, axes = create_figure(layout="2col", ncols=2)
-        plot_bar(
-            systems,
-            throughputs,
-            ylabel=unit_label,
-            title="(a) Throughput",
-            baseline_system=baseline,
-            value_fmt="{:.2f}",
-            ax=axes[0],
-        )
-        plot_latency_percentiles(
-            systems,
-            p50,
-            p95=p95,
-            p99=p99,
-            p999=p999,
-            ylabel="Latency (us)",
-            title="(b) Tail Latency",
-            ax=axes[1],
-        )
-        fig.tight_layout(w_pad=1.6)
-        written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_overview"), formats=formats))
     elif has_avg_ns:
         avg_ns = [float(by_sys[s]["avg_ns"]) for s in systems]
         fig, _ = plot_bar(
@@ -123,30 +99,9 @@ def _plot_single_point_run(
             avg_ns,
             ylabel="Avg Inference Latency (ns)",
             value_fmt="{:.0f}",
-            layout="1col",
+            layout="quarter",
         )
         written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_latency"), formats=formats))
-
-        fig, axes = create_figure(layout="2col", ncols=2)
-        plot_bar(
-            systems,
-            throughputs,
-            ylabel=unit_label,
-            title="(a) Throughput",
-            baseline_system=baseline,
-            value_fmt="{:.2f}",
-            ax=axes[0],
-        )
-        plot_bar(
-            systems,
-            avg_ns,
-            ylabel="Avg Inference Latency (ns)",
-            title="(b) Per-Packet Inference Cost",
-            value_fmt="{:.0f}",
-            ax=axes[1],
-        )
-        fig.tight_layout(w_pad=1.6)
-        written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_overview"), formats=formats))
 
     return written
 
@@ -174,17 +129,17 @@ def _plot_multi_ratio_run(
     }
     has_p99 = all((s, rt) in lookup and "lat_p99_us" in lookup[(s, rt)] for s in systems for rt in ratios)
 
-    # 1) Standalone grouped bar for throughput vs GET:SET ratio
+    # 1) Quarter-width grouped bar for throughput vs GET:SET ratio
     fig, _ = plot_grouped_bar(
         group_labels,
         tput_series,
         xlabel="GET:SET Ratio",
         ylabel=unit_label,
-        layout="1col",
+        layout="quarter",
     )
     written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_throughput"), formats=formats))
 
-    # 2) Standalone line chart for P99 latency vs GET:SET ratio + 2-column overview
+    # 2) Quarter-width line chart for P99 latency vs GET:SET ratio
     if has_p99:
         p99_series = {
             s: [float(lookup[(s, rt)]["lat_p99_us"]) for rt in ratios]
@@ -199,36 +154,9 @@ def _plot_multi_ratio_run(
             xticks=x_idx,
             xticklabels=group_labels,
             ylim=(0.0, None),
-            layout="1col",
+            layout="quarter",
         )
         written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_p99_latency"), formats=formats))
-
-        # 2-column paired figure with one shared top legend
-        fig, axes = create_figure(layout="2col", ncols=2)
-        plot_grouped_bar(
-            group_labels,
-            tput_series,
-            xlabel="GET:SET Ratio",
-            ylabel=unit_label,
-            title="(a) Throughput vs. Write Ratio",
-            show_legend=False,
-            ax=axes[0],
-        )
-        plot_lines(
-            x_idx,
-            p99_series,
-            xlabel="GET:SET Ratio",
-            ylabel="P99 Latency (us)",
-            title="(b) P99 Latency vs. Write Ratio",
-            xticks=x_idx,
-            xticklabels=group_labels,
-            ylim=(0.0, None),
-            show_legend=False,
-            ax=axes[1],
-        )
-        fig.tight_layout(w_pad=1.6)
-        add_top_legend(fig, ncol=len(systems), y=1.01)
-        written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_overview"), formats=formats))
 
     return written
 

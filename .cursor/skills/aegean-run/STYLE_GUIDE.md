@@ -55,7 +55,7 @@ fig, _ = plot_bar(
     ylabel="Throughput (MOPS)",
     baseline_system="vanilla",
     value_fmt="{:.2f}",
-    layout="1col",
+    layout="quarter",
 )
 save_figure(fig, "figures/tcp_throughput")
 ```
@@ -78,7 +78,7 @@ fig, _ = plot_grouped_bar(
     xlabel="GET:SET Ratio",
     ylabel="Throughput (MOPS)",
     speedup_vs=("aegean", "vanilla"),
-    layout="1col",
+    layout="quarter",
 )
 save_figure(fig, "figures/rw_grouped")
 ```
@@ -101,7 +101,7 @@ fig, _ = plot_lines(
     ylabel="Throughput (MOPS)",
     xticks=[1, 2, 4, 8, 16],
     ylim=(0.0, None),
-    layout="1col",
+    layout="quarter",
 )
 save_figure(fig, "figures/core_scaling")
 ```
@@ -124,7 +124,7 @@ fig, _ = plot_throughput_latency(
     sla_latency=500,
     sla_label="500 us SLO",
     ylim=(0.0, None),
-    layout="1col",
+    layout="quarter",
 )
 save_figure(fig, "figures/throughput_latency")
 ```
@@ -141,7 +141,7 @@ fig, _ = plot_cdf(
     xlabel="Request Latency (us)",
     mode="cdf",
     percentile_lines=(50.0, 99.0),
-    layout="1col",
+    layout="quarter",
 )
 save_figure(fig, "figures/latency_cdf")
 ```
@@ -163,7 +163,7 @@ fig, _ = plot_stacked_bar(
     },
     ylabel="Per-Request Time (us)",
     show_totals=True,
-    layout="1col",
+    layout="quarter",
 )
 save_figure(fig, "figures/latency_breakdown")
 ```
@@ -182,7 +182,7 @@ fig, _ = plot_latency_percentiles(
     p99=[756.2, 760.1, 758.0, 554.6],
     p999=[1035.1, 1061.0, 1043.2, 783.4],
     ylabel="Latency (us)",
-    layout="1col",
+    layout="quarter",
 )
 save_figure(fig, "figures/latency_percentiles")
 ```
@@ -201,14 +201,29 @@ fig, _ = plot_heatmap(
     xlabel="Pipeline Depth",
     ylabel="Value Size",
     cbar_label="Speedup (x)",
-    layout="1col_tall",
+    layout="quarter_tall",
 )
 save_figure(fig, "figures/sensitivity_heatmap")
 ```
 
 ---
 
-## 3. 跨双栏多子图组合规范（`2col`）
+## 3. 论文默认小图与可选通栏大图
+
+默认每张图使用 `layout="quarter"`，原生宽度 `1.75 in`，对应双栏论文一行 4 张。LaTeX 中放入：
+
+```latex
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.24\textwidth]{figures/rw_throughput.pdf}
+  \caption{...}
+  \label{fig:example}
+\end{figure}
+```
+
+若一行需要并排 4 张，改用 `\begin{figure*}[t]`，每张仍为 `width=0.24\textwidth`。
+
+仅当用户明确要求通栏大图时，才使用下面的 `2col` 组合：
 
 跨双栏（`7.0 in`）并排 `(a)`、`(b)`、`(c)` 子图时：
 

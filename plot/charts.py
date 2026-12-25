@@ -25,7 +25,7 @@ from .style import (
 )
 
 
-def _ensure_axes(ax: Optional[mpl.axes.Axes], layout: str = "1col"):
+def _ensure_axes(ax: Optional[mpl.axes.Axes], layout: str = "quarter"):
     if ax is not None:
         return ax.figure, ax, False
     fig, new_ax = create_figure(layout=layout)
@@ -51,7 +51,7 @@ def plot_bar(
     bar_width: float = 0.56,
     ylim: Optional[Tuple[Optional[float], Optional[float]]] = None,
     ylog: bool = False,
-    layout: str = "1col",
+    layout: str = "quarter",
     ax: Optional[mpl.axes.Axes] = None,
 ) -> Tuple[mpl.figure.Figure, mpl.axes.Axes]:
     """Plot a single-metric bar comparison across systems with optional speedup labels."""
@@ -156,7 +156,7 @@ def plot_grouped_bar(
     ylog: bool = False,
     show_legend: bool = True,
     legend_ncol: Optional[int] = None,
-    layout: str = "1col",
+    layout: str = "quarter",
     ax: Optional[mpl.axes.Axes] = None,
 ) -> Tuple[mpl.figure.Figure, mpl.axes.Axes]:
     """Plot a grouped bar chart across multiple workloads/ratios and systems.
@@ -247,13 +247,14 @@ def plot_lines(
     series_labels: Optional[Mapping[str, str]] = None,
     xticks: Optional[Sequence[float]] = None,
     xticklabels: Optional[Sequence[str]] = None,
+    xtick_rotation: float = 0.0,
     xlog: bool = False,
     ylog: bool = False,
     xlim: Optional[Tuple[Optional[float], Optional[float]]] = None,
     ylim: Optional[Tuple[Optional[float], Optional[float]]] = None,
     show_legend: bool = True,
     legend_ncol: Optional[int] = None,
-    layout: str = "1col",
+    layout: str = "quarter",
     ax: Optional[mpl.axes.Axes] = None,
 ) -> Tuple[mpl.figure.Figure, mpl.axes.Axes]:
     """Plot multi-series lines with distinct color + marker + linestyle encoding."""
@@ -304,6 +305,10 @@ def plot_lines(
         ax.set_xticks(xticks)
         if xticklabels is not None:
             ax.set_xticklabels(xticklabels)
+        if xtick_rotation:
+            ax.tick_params(axis="x", labelrotation=xtick_rotation)
+            for lab in ax.get_xticklabels():
+                lab.set_ha("right" if xtick_rotation > 0 else "center")
 
     format_axes(
         ax,
@@ -338,7 +343,7 @@ def plot_throughput_latency(
     ylim: Optional[Tuple[Optional[float], Optional[float]]] = None,
     show_legend: bool = True,
     legend_ncol: Optional[int] = None,
-    layout: str = "1col",
+    layout: str = "quarter",
     ax: Optional[mpl.axes.Axes] = None,
 ) -> Tuple[mpl.figure.Figure, mpl.axes.Axes]:
     """Plot throughput vs. tail latency curves with optional SLO dashed threshold."""
@@ -390,7 +395,7 @@ def plot_cdf(
     percentile_lines: Sequence[float] = (50.0, 99.0),
     show_legend: bool = True,
     legend_ncol: Optional[int] = None,
-    layout: str = "1col",
+    layout: str = "quarter",
     ax: Optional[mpl.axes.Axes] = None,
 ) -> Tuple[mpl.figure.Figure, mpl.axes.Axes]:
     """Plot empirical CDF (0..100%) or complementary tail CCDF (log Y)."""
@@ -464,7 +469,7 @@ def plot_stacked_bar(
     bar_width: float = 0.56,
     show_legend: bool = True,
     legend_ncol: Optional[int] = None,
-    layout: str = "1col",
+    layout: str = "quarter",
     ax: Optional[mpl.axes.Axes] = None,
 ) -> Tuple[mpl.figure.Figure, mpl.axes.Axes]:
     """Plot an absolute or 100%-normalized stacked bar breakdown chart."""
@@ -533,7 +538,7 @@ def plot_latency_percentiles(
     title: Optional[str] = None,
     labels: Optional[Sequence[str]] = None,
     ylog: bool = False,
-    layout: str = "1col",
+    layout: str = "quarter",
     ax: Optional[mpl.axes.Axes] = None,
 ) -> Tuple[mpl.figure.Figure, mpl.axes.Axes]:
     """Plot P50 latency bars with P95/P99/P99.9 tail-latency stems and markers."""
@@ -621,7 +626,7 @@ def plot_heatmap(
     cmap: str = "YlGnBu",
     annotate: bool = True,
     value_fmt: str = "{:.2f}",
-    layout: str = "1col_tall",
+    layout: str = "quarter_tall",
     ax: Optional[mpl.axes.Axes] = None,
 ) -> Tuple[mpl.figure.Figure, mpl.axes.Axes]:
     """Plot a 2D parameter-sweep heatmap with adaptive contrast cell annotations."""

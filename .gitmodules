@@ -13,3 +13,6 @@
 [submodule "project/redqueen"]
 	path = project/redqueen
 	url = git@github.com:bittersweet-ebpf/RedQueen.git
+[submodule "project/kflex"]
+	path = project/kflex
+	url = git@github.com:bittersweet-ebpf/KFlex.git
