@@ -49,14 +49,14 @@ DEFAULT_LAYOUT = "quarter"
 # Canonical Systems-Paper Color Palette (Colorblind-Safe, High Print Contrast)
 # ---------------------------------------------------------------------------
 PALETTE: Dict[str, str] = {
-    "crimson": "#C53030",  # Focal system (Aegean)
-    "blue": "#2B6CB0",     # Paper baseline (eBPF / BMC)
-    "amber": "#D97706",    # Extended baseline (eBPF+kfunc)
-    "slate": "#6E7781",    # Unmodified baseline (Vanilla)
-    "green": "#2F855A",    # Auxiliary / Hardware bound / Ideal
-    "purple": "#6B46C1",   # Ablation / Variant
-    "cyan": "#0E7490",     # Extra series 1
-    "sienna": "#9C4221",   # Extra series 2
+    "crimson": "#C44B4F",  # Focal system (Aegean)
+    "blue": "#4C78A8",     # Paper baseline (eBPF / BMC)
+    "amber": "#D08A3A",    # Extended baseline (eBPF+kfunc)
+    "slate": "#B7BFC7",    # Unmodified baseline (Vanilla)
+    "green": "#5B8F71",    # Auxiliary / Hardware bound / Ideal
+    "purple": "#7A6AA6",   # Ablation / Variant
+    "cyan": "#4F8F9D",     # Extra series 1
+    "sienna": "#A56B52",   # Extra series 2
 }
 
 INK_COLOR = "#1F2328"
@@ -95,7 +95,7 @@ SYSTEM_STYLES: Dict[str, Dict[str, object]] = {
     "ebpf": {
         "label": "eBPF",
         "color": PALETTE["blue"],
-        "hatch": "///",
+        "hatch": "",
         "marker": "s",
         "linestyle": "--",
         "linewidth": 1.5,
@@ -104,7 +104,7 @@ SYSTEM_STYLES: Dict[str, Dict[str, object]] = {
     "bmc": {
         "label": "BMC",
         "color": PALETTE["blue"],
-        "hatch": "///",
+        "hatch": "",
         "marker": "s",
         "linestyle": "--",
         "linewidth": 1.5,

@@ -161,6 +161,51 @@ def _plot_multi_ratio_run(
     return written
 
 
+def _plot_val_size_run(
+    project: str,
+    run_name: str,
+    records: List[dict],
+    out_dir: str,
+    formats: Tuple[str, ...],
+) -> List[str]:
+    written: List[str] = []
+    sizes = sorted({int(r["val_size"]) for r in records if "val_size" in r})
+    systems = sort_systems({r["system"] for r in records if "system" in r})
+    if not sizes or not systems:
+        return written
+
+    unit_label, divisor = _infer_unit(run_name, records)
+    lookup = {(r["system"], int(r["val_size"])): r for r in records if "val_size" in r}
+    group_labels = [str(vs) for vs in sizes]
+    tput_series = {
+        s: [float(lookup.get((s, vs), {}).get("rps", 0.0)) / divisor for vs in sizes]
+        for s in systems
+    }
+    fig, _ = plot_grouped_bar(
+        group_labels,
+        tput_series,
+        xlabel="Value Size (B)",
+        ylabel=unit_label,
+        layout="1col",
+    )
+    written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_throughput"), formats=formats))
+
+    if all((s, vs) in lookup and "lat_p99_us" in lookup[(s, vs)] for s in systems for vs in sizes):
+        p99_series = {
+            s: [float(lookup[(s, vs)]["lat_p99_us"]) for vs in sizes]
+            for s in systems
+        }
+        fig, _ = plot_grouped_bar(
+            group_labels,
+            p99_series,
+            xlabel="Value Size (B)",
+            ylabel="P99 Latency (us)",
+            layout="1col",
+        )
+        written.extend(save_figure(fig, os.path.join(out_dir, f"{run_name}_p99_latency"), formats=formats))
+    return written
+
+
 def plot_bench_results(
     results_path: str,
     out_dir: str,
@@ -186,7 +231,10 @@ def plot_bench_results(
         if not records:
             continue
         ratios = {round(float(r.get("set_ratio", 0.0)), 4) for r in records}
-        if len(ratios) > 1:
+        val_sizes = {int(r["val_size"]) for r in records if "val_size" in r}
+        if len(val_sizes) > 1:
+            written.extend(_plot_val_size_run(project, run_name, records, out_dir, formats))
+        elif len(ratios) > 1:
             written.extend(_plot_multi_ratio_run(project, run_name, records, out_dir, formats))
         else:
             written.extend(_plot_single_point_run(project, run_name, records, out_dir, formats))
