@@ -34,6 +34,7 @@ pkgs=(
   python3
   python3-pyyaml
   util-linux
+  redis
 )
 
 echo "[setup] Installing server packages via dnf ..."
@@ -45,7 +46,7 @@ if ! mountpoint -q /sys/fs/bpf 2>/dev/null; then
 fi
 
 echo "[setup] Verifying installed tools:"
-for cmd in gcc clang make automake autoconf pkg-config python3 tc ethtool bpftool; do
+for cmd in gcc clang make automake autoconf pkg-config python3 tc ethtool bpftool redis-server redis-cli; do
   printf "  %-12s : %s\n" "${cmd}" "$(command -v "${cmd}" || echo MISSING)"
 done
 pkg-config --modversion libbpf libevent libelf 2>/dev/null | sed 's/^/  pkg          : /' || true
