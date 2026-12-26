@@ -137,9 +137,46 @@ SYSTEM_STYLES: Dict[str, Dict[str, object]] = {
         "linewidth": 1.8,
         "zorder": 5,
     },
+    "vanilla-ktls": {
+        "label": "Vanilla-kTLS",
+        "color": PALETTE["slate"],
+        "hatch": "",
+        "marker": "o",
+        "linestyle": ":",
+        "linewidth": 1.4,
+        "zorder": 2,
+    },
+    "lkm-ktls": {
+        "label": "LKM-kTLS",
+        "color": PALETTE["crimson"],
+        "hatch": "",
+        "marker": "D",
+        "linestyle": "-",
+        "linewidth": 1.8,
+        "zorder": 5,
+    },
+    "aegean-ktls": {
+        "label": "LKM-kTLS",
+        "color": PALETTE["crimson"],
+        "hatch": "",
+        "marker": "D",
+        "linestyle": "-",
+        "linewidth": 1.8,
+        "zorder": 5,
+    },
 }
 
-SYSTEM_ORDER: List[str] = ["vanilla", "ebpf", "bmc", "kfunc", "aegean", "aegean-tcp"]
+SYSTEM_ORDER: List[str] = [
+    "vanilla",
+    "vanilla-ktls",
+    "ebpf",
+    "bmc",
+    "kfunc",
+    "aegean",
+    "aegean-tcp",
+    "lkm-ktls",
+    "aegean-ktls",
+]
 
 # Times New Roman first; Liberation Serif / Nimbus Roman are metric-compatible fallbacks.
 SERIF_FONTS: List[str] = [

@@ -162,6 +162,7 @@ def plot_grouped_bar(
     series_labels: Optional[Mapping[str, str]] = None,
     value_fmt: Optional[str] = None,
     value_in_bar: bool = False,
+    value_fontsize: Optional[float] = None,
     speedup_vs: Optional[Tuple[str, str]] = None,
     group_width: float = 0.78,
     ylim: Optional[Tuple[Optional[float], Optional[float]]] = None,
@@ -242,6 +243,8 @@ def plot_grouped_bar(
     if value_fmt and value_in_bar:
         y0, y1 = ax.get_ylim()
         span = max(y1 - y0, 1e-9)
+        in_fs = 7.5 if value_fontsize is None else float(value_fontsize)
+        out_fs = 8.0 if value_fontsize is None else float(value_fontsize)
         for key in keys:
             st = get_system_style(key, index=keys.index(key))
             vals = np.asarray(series[key], dtype=float)
@@ -257,7 +260,7 @@ def plot_grouped_bar(
                         ha="center",
                         va="center",
                         rotation=90,
-                        fontsize=7.5,
+                        fontsize=in_fs,
                         color=_contrast_text_color(str(st["color"])),
                         zorder=4,
                     )
@@ -268,7 +271,7 @@ def plot_grouped_bar(
                         label,
                         ha="center",
                         va="bottom",
-                        fontsize=8.0,
+                        fontsize=out_fs,
                         color=INK_COLOR,
                         zorder=4,
                     )
