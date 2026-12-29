@@ -19,3 +19,6 @@
 [submodule "runtime"]
 	path = runtime
 	url = git@github.com:bittersweet-ebpf/runtime.git
+[submodule "hook"]
+	path = hook
+	url = git@github.com:bittersweet-ebpf/hook.git
