@@ -16,3 +16,6 @@
 [submodule "project/kflex"]
 	path = project/kflex
 	url = git@github.com:bittersweet-ebpf/KFlex.git
+[submodule "runtime"]
+	path = runtime
+	url = git@github.com:bittersweet-ebpf/runtime.git
