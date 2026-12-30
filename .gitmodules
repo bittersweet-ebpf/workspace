@@ -22,3 +22,6 @@
 [submodule "hook"]
 	path = hook
 	url = git@github.com:bittersweet-ebpf/hook.git
+[submodule "project/bpftime"]
+	path = project/bpftime
+	url = git@github.com:bittersweet-ebpf/bpftime.git

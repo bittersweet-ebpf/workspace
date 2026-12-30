@@ -94,7 +94,8 @@ if [[ -f .gitmodules ]]; then
     [[ -n "$path" ]] || continue
     [[ -d "$path/.git" || -f "$path/.git" ]] || die "submodule not checked out: $path"
     sync_repo "$ROOT/$path"
-  done < <(git submodule foreach --quiet --recursive 'echo "$sm_path"')
+  # $displaypath is relative to the workspace root; $sm_path is not for nested modules.
+  done < <(git submodule foreach --quiet --recursive 'echo "$displaypath"')
 fi
 
 sync_repo "$ROOT"
