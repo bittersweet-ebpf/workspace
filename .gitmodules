@@ -25,9 +25,6 @@
 [submodule "project/bpftime"]
 	path = project/bpftime
 	url = git@github.com:bittersweet-ebpf/bpftime.git
-[submodule "project/obi"]
-	path = project/obi
-	url = git@github.com:bittersweet-ebpf/opentelemetry-ebpf-instrumentation.git
 [submodule "project/microservice"]
 	path = project/microservice
 	url = git@github.com:bittersweet-ebpf/microservice.git
